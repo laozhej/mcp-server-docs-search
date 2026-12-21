@@ -106,3 +106,18 @@ mcp-server-docs-search serve --root ./docs/guide.md
 > {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_doc","arguments":{"path":"guides/rate-limits.md","heading":"Retrying"}}}
 < {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"## Retrying\n\nBack off exponentially and respect `Retry-After`. Batch endpoints count as one request."}],"isError":false}}
 ```
+
+For an exact section, start the server with `mcp-server-docs-search serve --root examples/docs`. After initialization, search with `source_refs: true`:
+
+```text
+> {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_docs","arguments":{"query":"rotate api keys","source_refs":true,"top_k":1}}}
+```
+
+Search returns the path and reference in `structuredContent.hits`. Copy both fields from the desired hit into `read_doc` (the request below uses the first hit):
+
+```text
+> {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_doc","arguments":{"path":"guides/authentication.md","source_ref":"v1:3:82eef6db254f2af8b08a99b9c6ddd725aed03d2f204cba98c8d85a2a11285481"}}}
+< {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"## API keys\n\nCreate an API key in the dashboard under Settings > Keys. Send it in the `Authorization: Bearer <key>` header.\n"}],"isError":false}}
+```
+
+After a document edit, search again to obtain a fresh reference.
